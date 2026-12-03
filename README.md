@@ -78,6 +78,8 @@ Mirror is on by default, the opposite of the original unmirrored preview. Older 
 
 The plugin opens a native Quickshell floating window. Drag the WebcamTuner heading to move it, or use normal window-manager move/resize controls. Clicking elsewhere does not dismiss it. The native Close button, Escape, and Q hide the window and stop the current preview. Q remains a typing key in text fields. The standalone Preview.qml uses the same window component.
 
+On Wayland, run `bash bin/install-titlebar-icon` from the plugin directory to use the WebcamTuner logo in Omarchy’s floating title bar. The helper builds against the installed Qt Wayland client development files and installs the icon and desktop entry for the current user. Rebuild the helper after a Qt update.
+
 ## Virtual-camera output
 
 Start camera output in Setup to publish one persistent user-session PipeWire camera. The Camera selector can switch the physical source without recreating the published node. A new camera must deliver a frame before the previous capture is released; an unavailable source leaves the previous source live and reports the failure. The selector remembers the confirmed saved choice.

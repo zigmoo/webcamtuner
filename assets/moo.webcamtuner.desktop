@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WebcamTuner
+Exec=omarchy-shell -q moo.webcamtuner open
+Icon=moo.webcamtuner
+StartupWMClass=moo.webcamtuner
+X-Omarchy-Titlebar-Icon=moo.webcamtuner
+NoDisplay=true

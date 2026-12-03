@@ -12,6 +12,20 @@ FloatingWindow {
     property alias bootstrap: bootstrap
     property alias bridge: bridge
     property alias testPanel: outputTests
+
+    FileView {
+        id: titlebarIdentity
+        path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/webcamtuner/titlebar/TitlebarIdentity.qml"
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
+    Loader {
+        source: titlebarIdentity.text() ? titlebarIdentity.path : ""
+        onLoaded: item.targetWindow = Qt.binding(function() { return titlebar.Window.window })
+    }
+
     readonly property int minimumInterfaceScale: 50
     readonly property int maximumInterfaceScale: 150
     readonly property int interfaceScaleStep: 10
