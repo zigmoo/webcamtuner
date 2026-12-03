@@ -17,6 +17,7 @@ class CameraSwitch(unittest.TestCase):
     def test_switch_confirmation_failure_recovery_and_single_publisher(self):
         captures, publishers, records = [], [], []
         class Capture:
+            capture = None
             fps = 30
             def __init__(self, camera):
                 if camera == '/dev/video999':
@@ -32,7 +33,7 @@ class CameraSwitch(unittest.TestCase):
             def push(self, frame): self.frames.append(int(frame[0, 0, 0]))
             def close(self): pass
         class Server:
-            def __init__(self, receive, stop): self.receive = receive; server.append(self)
+            def __init__(self, receive, stop, background_preview=None): self.receive = receive; server.append(self)
             def emit(self, value): pass
             def close(self): pass
         server = []

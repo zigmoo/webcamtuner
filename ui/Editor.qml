@@ -143,6 +143,7 @@ Rectangle {
     property var backgroundCrop: ({zoom: 1, centerX: 0.5, centerY: 0.5})
     readonly property var defaultPersonMask: ({softness: 0, tightness: 0})
     property var personMask: defaultPersonMask
+    property bool keepMugs: false
     readonly property bool adjustingBackground: backgroundMoveHandle.panning
     property var backgroundLabelOverlay: ({enabled: false, opacity: 0.75, text: ""})
     property var labelDrafts: ({})
@@ -542,7 +543,7 @@ Rectangle {
         if (backgroundMode === "image" && !imageReady) return null
         return { camera: savedCamera, mirror: mirror, foreground: foreground, crop: { zoom: zoom, centerX: centerX, centerY: centerY },
             sourcePreview: cropTool.sourcePreviewRequested,
-            personMask: personMask,
+            personMask: personMask, keepMugs: keepMugs,
             background: { mode: backgroundMode, imagePath: imagePath, crop: backgroundCrop, labelOverlay: backgroundLabelOverlay } }
     }
     function adjustPersonMask(next) {
@@ -571,6 +572,7 @@ Rectangle {
         foreground = p.foreground || {x:0, y:0}
         profileName = p.name; backgroundMode = p.background.mode; imagePath = p.background.imagePath
         personMask = p.personMask || defaultPersonMask
+        keepMugs = p.keepMugs === true
         backgroundCrop = cropFor(imagePath, p.background.crop)
         backgroundLabelOverlay = p.background.labelOverlay || {enabled: false, opacity: 0.75, text: ""}
         savedCamera = p.source.camera; sourceHost = p.source.host; sourceKind = p.source.kind
@@ -713,6 +715,8 @@ Rectangle {
         p.foreground = foreground
         if (personMask.softness || personMask.tightness) p.personMask = personMask
         else delete p.personMask
+        if (keepMugs) p.keepMugs = true
+        else delete p.keepMugs
         p.background = { mode: backgroundMode, imagePath: imagePath, crop: backgroundCrop, labelOverlay: backgroundLabelOverlay }
         p.source = { kind: sourceKind, host: sourceHost, camera: savedCamera }
         p.restoreOnStart = restoreOnStart
@@ -1517,6 +1521,18 @@ Rectangle {
                             low: -50
                             high: 50
                             hint: qsTr("Increase to trim faint edges. Decrease to keep more of them.")
+                        }
+                        CheckBox {
+                            objectName: "keepMugs"
+                            text: qsTr("Keep cups and mugs")
+                            checked: root.keepMugs
+                            onToggled: {
+                                root.keepMugs = checked
+                                root.mark()
+                            }
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                            ToolTip.text: qsTr("Keep cups and mugs that touch the person silhouette. Uses additional processing.")
                         }
                     }
                     Button {

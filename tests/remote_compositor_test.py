@@ -9,6 +9,7 @@ class RemoteCompositor(unittest.TestCase):
  def exercise(self,cancel):
   records=[];frames=[];servers=[];created=[];settings={'camera':'/dev/video101','crop':{'zoom':1,'centerX':.5,'centerY':.5},'background':{'mode':'none'},'mirror':False,'configurationRevision':1}
   class Capture:
+   capture=None
    fps=30
    def __init__(self,camera,cancel=None):
     if camera.startswith('sshcam:'):

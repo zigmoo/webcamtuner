@@ -47,6 +47,7 @@ class CompositeMirror(unittest.TestCase):
         frames, records = [], []
         frame, matte = self.frame, self.matte
         class Capture:
+            capture = None
             fps = 30
             def __init__(self, camera): pass
             def next(self, previous): return frame.copy(), previous + 1

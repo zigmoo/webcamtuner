@@ -1,0 +1,7 @@
+{
+  "model": "RTMDet-Ins-tiny, COCO instance segmentation",
+  "license": "Apache-2.0",
+  "checkpoint": "https://download.openmmlab.com/mmdetection/v3.0/rtmdet/rtmdet-ins_tiny_8xb32-300e_coco/rtmdet-ins_tiny_8xb32-300e_coco_20221130_151727-ec670f7e.pth",
+  "onnx": "https://huggingface.co/tori29umai/rtmdet-ins-onnx-person-masks/resolve/e5218e8d47d7c50077f27f9893a28e0ef2ad5656/models/tiny/rtmdet-ins_tiny_640x640.onnx",
+  "sha256": "99ee670820c4493aa13e20578b6a8e39781c319846dc41796a77765734beac5c"
+}

@@ -31,6 +31,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from capture_modes import modes as device_modes
 from camera_input import SharedCameraInput
+from mug_mask import MugRetention, MugSegmenter
 from remote_input import RemoteCameraInput, validate_source
 _snapshot_spec = importlib.util.spec_from_file_location("webcamtuner_snapshots", Path(__file__).with_name("snapshot_files.py"))
 snapshot_files = importlib.util.module_from_spec(_snapshot_spec)
@@ -74,6 +75,8 @@ def validate_settings(settings: dict) -> dict:
         raise ValueError("Invalid preview settings")
     if not isinstance(settings.get("mirror", True), bool):
         raise ValueError("Mirror must be on or off")
+    if not isinstance(settings.get("keepMugs", False), bool):
+        raise ValueError("Keep cups and mugs must be on or off")
     camera = settings.get("camera", "")
     if isinstance(camera, str) and camera.startswith('sshcam:'):
         validate_source(camera)
@@ -319,6 +322,20 @@ def tune_matte(mask: np.ndarray, settings: dict) -> np.ndarray:
     return mask
 
 
+def mug_segmenter_for(settings, person_segmenter, previous=None, factory=MugRetention):
+    if settings["background"]["mode"] == "none" or not settings.get("keepMugs", False):
+        return None
+    return previous if previous is not None else factory(person_segmenter.net.get_providers())
+
+
+def merge_mug_matte(frame, person_alpha, mug_segmenter):
+    if mug_segmenter is None:
+        return person_alpha
+    height, width = person_alpha.shape[:2]
+    cup_alpha = mug_segmenter.mask(frame, (width, height), person_alpha)
+    return person_alpha if cup_alpha is None else np.maximum(person_alpha, cup_alpha)
+
+
 def align_matte(mask, source_width, source_height, crop, width, height):
     x, y, w, h = crop_bounds(source_width, source_height, crop)
     sx, sy = mask.shape[1] / source_width, mask.shape[0] / source_height
@@ -398,6 +415,7 @@ class BackgroundPreview:
         self.backdrop = None
         self.backdrop_key = None
         self.segmenter = None
+        self.mug_segmenter = None
         self.segmenter_camera = None
         self.last_matte_at = 0
 
@@ -436,7 +454,11 @@ class BackgroundPreview:
                 self.segmenter.reset()
                 self.segmenter_camera = settings['camera']
             matte = tune_matte(self.segmenter.mask(frame, full_resolution=False), settings)
+            self.mug_segmenter = mug_segmenter_for(settings, self.segmenter, self.mug_segmenter, MugSegmenter)
+            matte = merge_mug_matte(frame, matte, self.mug_segmenter)
             self.last_matte_at = now
+        else:
+            self.mug_segmenter = None
         source_height, source_width = frame.shape[:2]
         cropped = crop_frame(frame, settings['crop'], 480, 270)
         height, width = cropped.shape[:2]
@@ -655,6 +677,7 @@ def run(initial: dict, frame_limit: int = 0, ui_overlay: bool = False, publish: 
 
     background = load_background(current["background"]["imagePath"]) if current["background"]["mode"] == "image" else None
     segmenter = Segmenter() if current["background"]["mode"] != "none" else None
+    mug_segmenter = mug_segmenter_for(current, segmenter)
     capture = None
     preparation = None
     try:
@@ -698,6 +721,7 @@ def run(initial: dict, frame_limit: int = 0, ui_overlay: bool = False, publish: 
                     candidate = load_background(update["background"]["imagePath"]) if update["background"]["mode"] == "image" else None
                     if update["background"]["mode"] != "none" and segmenter is None:
                         segmenter = Segmenter()
+                    candidate_mugs = mug_segmenter_for(update, segmenter, mug_segmenter)
                     if update['camera'] != current['camera']:
                         # Prove the new source delivers frames before releasing the old one.
                         # Publisher and its PipeWire node survive the source change.
@@ -710,9 +734,13 @@ def run(initial: dict, frame_limit: int = 0, ui_overlay: bool = False, publish: 
                         target_fps = min(30, source_fps) if source_fps > 0 else 30
                         if segmenter is not None:
                             segmenter.reset()
+                        if candidate_mugs is not None:
+                            candidate_mugs.reset()
                     elif current["background"]["mode"] == "none" and update["background"]["mode"] != "none":
                         segmenter.reset()
-                    current, background = update, candidate
+                    if mug_segmenter is not None and mug_segmenter is not candidate_mugs:
+                        mug_segmenter.close()
+                    current, background, mug_segmenter = update, candidate, candidate_mugs
                     configuration_error = {}
                 except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
                     if prepared_capture is not None and prepared_capture is not capture:
@@ -733,6 +761,13 @@ def run(initial: dict, frame_limit: int = 0, ui_overlay: bool = False, publish: 
                 # Detect the person in the full camera view. Tight user crops can otherwise
                 # remove the shoulders/context the model needs to classify a head correctly.
                 alpha = tune_matte(segmenter.mask(frame, full_resolution=False), current)
+                try:
+                    alpha = merge_mug_matte(frame, alpha, mug_segmenter)
+                except (ValueError, RuntimeError, cv2.error) as error:
+                    mug_segmenter.close()
+                    mug_segmenter = None
+                    configuration_error = {'configurationError': str(error)[:500],
+                                           'failedConfigurationRevision': current.get('configurationRevision', 0)}
                 matte = alpha
                 matte_ms = (time.monotonic() - captured) * 1000
                 frame = crop_frame(frame, current["crop"], 1280 if publish else 960, 720 if publish else 540)
@@ -803,6 +838,7 @@ def run(initial: dict, frame_limit: int = 0, ui_overlay: bool = False, publish: 
                   "outputWidth": 1280 if publish else 0, "outputHeight": 720 if publish else 0,
                   "provider": segmenter.provider if mode != "none" else "No matting",
                   "matteMs": matte_ms, "captureWaitMs": (captured - began) * 1000,
+                  "keepMugs": mug_segmenter is not None, "mugTracks": len(mug_segmenter.tracks) if mug_segmenter else 0,
                   "retainedWidth": retained_width, "retainedHeight": retained_height})
             count += 1
             if frame_limit and count >= frame_limit:
@@ -812,6 +848,8 @@ def run(initial: dict, frame_limit: int = 0, ui_overlay: bool = False, publish: 
         alive.clear()
         if preparation is not None:
             preparation.cancel()
+        if mug_segmenter is not None:
+            mug_segmenter.close()
         if publisher is not None:
             publisher.close()
         if server is not None:

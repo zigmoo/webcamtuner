@@ -20,6 +20,7 @@ shutil.copytree(root / "native" / "titlebar", target / "native" / "titlebar", di
 (target / "dist").mkdir(exist_ok=True)
 shutil.copy2(root / "bin" / "webcamtuner", target / "bin" / "webcamtuner")
 shutil.copy2(root / "bin" / "process_preview.py", target / "bin" / "process_preview.py")
+shutil.copy2(root / "bin" / "mug_mask.py", target / "bin" / "mug_mask.py")
 shutil.copy2(root / "bin" / "camera_input.py", target / "bin" / "camera_input.py")
 shutil.copy2(root / "bin" / "remote_input.py", target / "bin" / "remote_input.py")
 for helper in ("output-control.py", "synthetic-camera.py", "browser-control.py", "background-library.py", "setup-gpu", "runtime-control.py", "snapshot_files.py", "snapshot-gallery.py", "camera_stream.py", "background-preview-client.py", "camera_adapter.py", "stream-client.py", "zoom-camera.py", "readback-camera.py", "controller_runtime.py", "controller-launch.py", "first-run.py", "media_runtime.py", "capture_modes.py", "install-titlebar-icon"):

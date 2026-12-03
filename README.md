@@ -44,6 +44,8 @@ No build, pip, terminal or administrator commands are required after adding the 
 
 Supported desktop baseline: Omarchy/Arch with Python3, Python GObject/GStreamer desktop libraries, mise and an active user PipeWire session. Missing video plugins can be extracted from signed Arch packages matching the installed desktop into WebcamTuner’s private data directory. Packages are never installed system-wide, and package scripts are never run. A missing base desktop library or unavailable matching repository version is reported as unsupported; Setup does not silently request sudo. These paths are tested with empty WebcamTuner data/cache folders and hidden system plugins on the development host; a clean Omarchy VM release check remains pending.
 
+With Blur or Background Image active, open **Camera → Person Mask** and enable **Keep cups and mugs** to retain detected drinkware that touches the person silhouette. The option is saved per profile and adds processing time. The bundled RTMDet-Ins model and its license are documented in `models/rtmdet/`.
+
 Profiles live under `$XDG_CONFIG_HOME/webcamtuner/profiles.json`. Backgrounds, snapshots, versioned processing runtimes and optional adapters live under `$XDG_DATA_HOME/webcamtuner`; generated controller builds live under `$XDG_CACHE_HOME/webcamtuner`. No npm dependencies or compiled artifacts are written into the installed plugin checkout during preparation.
 
 ## Build and review
