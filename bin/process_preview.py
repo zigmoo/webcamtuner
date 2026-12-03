@@ -799,6 +799,7 @@ def run(initial: dict, frame_limit: int = 0, ui_overlay: bool = False, publish: 
                   "captureWidth": source_width, "captureHeight": source_height, "captureFps": source_fps, "previewFps": actual_fps,
                   "configurationRevision": current.get("configurationRevision", 0),
                   "sequence": sequence, "dropped": dropped, "processingMs": (now - began) * 1000,
+                  "rejectedCaptureFrames": getattr(capture.capture, 'rejected_frames', 0),
                   "outputWidth": 1280 if publish else 0, "outputHeight": 720 if publish else 0,
                   "provider": segmenter.provider if mode != "none" else "No matting",
                   "matteMs": matte_ms, "captureWaitMs": (captured - began) * 1000,

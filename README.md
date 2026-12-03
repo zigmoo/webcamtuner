@@ -135,7 +135,7 @@ The persistent user-session producer allows independent consumers without captur
 
 ## Shared physical capture
 
-Physical capture now uses the session PipeWire camera node matched by api.v4l2.path and object.serial, instead of opening /dev/video exclusively. The selected native resolution and frame rate are retained. MJPEG modes explicitly negotiate image/jpeg and decode through jpegdec; raw YUYV/NV12 modes retain their native format. No fallback silently grabs the device exclusively. Missing camera or failed negotiation returns an error. Setup verifies/prepares jpegdec along with existing signed media components. The compositor reads bounded latest frames and propagates capture errors. Starting through Setup or IPC also requests preview while the editor is open. Composite output continues independently when the editor is hidden. Consumer-specific compatibility still requires an actual camera-menu and received-frame check.
+Physical capture uses the session PipeWire camera node matched by api.v4l2.path and object.serial. MJPEG capture uses libjpeg-turbo and skips packets that contain decode warnings, including missing scan data that can otherwise produce a horizontal tear. Raw YUYV/NV12 modes retain their native format and use the delivered buffer’s row layout. The selected native resolution and frame rate are retained. The compositor reads the latest complete frame and reports a capture failure if fresh frames stop arriving. Starting through Setup or IPC also requests preview while the editor is open. Composite output continues independently when the editor is hidden.
 
 
 ## Native helper shutdown
