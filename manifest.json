@@ -8,10 +8,12 @@
   "description": "Webcam framing, background preview and snapshots, with user-session camera-output testing.",
   "kinds": [
     "bar-widget",
+    "panel",
     "service"
   ],
   "entryPoints": {
     "barWidget": "BarWidget.qml",
+    "panel": "Panel.qml",
     "service": "Service.qml"
   },
   "barWidget": {
