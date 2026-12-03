@@ -34,7 +34,7 @@ shutil.copy2(root / "dist" / "cli.js", target / "dist" / "cli.js")
 for filename in ('package.json', 'bun.lock'):
     shutil.copy2(root / filename, target / filename)
 shutil.copytree(root / 'src', target / 'src', dirs_exist_ok=True)
-for filename in ("README.md", "DESIGN.md", "LICENSE"):
+for filename in ("README.md", "CHANGELOG.md", "DESIGN.md", "LICENSE"):
     if (root / filename).exists():
         shutil.copy2(root / filename, target / filename)
 print(target)

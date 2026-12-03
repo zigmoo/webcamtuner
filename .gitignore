@@ -4,4 +4,5 @@ package/
 *.png
 !assets/readme/sunset-composite.png
 !assets/readme/camera-tab-preview.png
+!assets/readme/mug-retention-preview.png
 __pycache__/
